@@ -1,8 +1,4 @@
-<head>
-    <script src="{{ asset('scripts/tailwind.js') }}"></script>
-</head>
-
-<body class="bg-gray-50 p-5">
+<x-layout>
     <div class="max-w-xl mx-auto mt-12 px-4 py-8 bg-white rounded-lg shadow-md border border-gray-100">
         <div class="mb-6 text-center">
             <h2 class="text-2xl font-bold text-gray-900 sm:text-3xl">Create a New Post</h2>
@@ -54,4 +50,5 @@
             </div>
         </form>
     </div>
-</body>
+    </body>
+</x-layout>

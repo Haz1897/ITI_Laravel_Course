@@ -4,16 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use App\Models\User;
+use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\UpdatePostRequest;
 use Illuminate\Http\Request;
 
 class PostsController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource with pagination and trashed options.
      */
     public function index()
     {
-        $posts = Post::with('user')->get();
+        $posts = Post::withTrashed()->with('user')->paginate(15);
         return view("posts.index", ["posts" => $posts]);
     }
 
@@ -29,7 +31,7 @@ class PostsController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StorePostRequest $request)
     {
         Post::create([
             'user_id' => $request->input('user_id'),
@@ -45,7 +47,7 @@ class PostsController extends Controller
      */
     public function show(string $id)
     {
-        $post = Post::with('user')->findOrFail($id);
+        $post = Post::withTrashed()->with('user')->findOrFail($id);
         return view("posts.show", ["post" => $post]);
     }
 
@@ -55,17 +57,19 @@ class PostsController extends Controller
     public function edit(string $id)
     {
         $post = Post::findOrFail($id);
-        return view("posts.edit", ["post" => $post]);
+        $users = User::all();
+        return view("posts.edit", ["post" => $post, "users" => $users]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdatePostRequest $request, string $id)
     {
         $post = Post::findOrFail($id);
 
         $post->update([
+            'user_id' => $request->input('user_id'),
             'title' => $request->input('title'),
             'content' => $request->input('content')
         ]);
@@ -74,12 +78,23 @@ class PostsController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage (Soft Delete).
      */
     public function destroy(string $id)
     {
         $post = Post::findOrFail($id);
         $post->delete();
+
+        return redirect()->route('posts.index');
+    }
+
+    /**
+     * Restore a soft-deleted post record.
+     */
+    public function restore(string $id)
+    {
+        $post = Post::onlyTrashed()->findOrFail($id);
+        $post->restore();
 
         return redirect()->route('posts.index');
     }
