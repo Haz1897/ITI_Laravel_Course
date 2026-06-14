@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class PostsController extends Controller
@@ -9,68 +11,10 @@ class PostsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function setupPosts()
-    {
-        if (!session()->has("posts")) {
-            $posts = [
-                [
-                    'id' => 1,
-                    'title' => 'Introduction to Laravel Service Containers',
-                    'content' => 'Deep dive into how Laravel manages class dependencies and performs powerful dependency injection.'
-                ],
-                [
-                    'id' => 2,
-                    'title' => 'Mastering Tailwind CSS Without Node.js',
-                    'content' => 'How to leverage the standalone Tailwind CLI executable to compile ultra-fast utility classes.'
-                ],
-                [
-                    'id' => 3,
-                    'title' => 'Understanding MySQL Indexing Strategies',
-                    'content' => 'Optimize your database query speeds drastically by learning how to properly index primary and foreign keys.'
-                ],
-                [
-                    'id' => 4,
-                    'title' => 'Building Fast Desktop Apps with Electron',
-                    'content' => 'Combine HTML, CSS, and JavaScript to construct lightweight cross-platform desktop execution engines.'
-                ],
-                [
-                    'id' => 5,
-                    'title' => 'The Power of Eloquent Collections',
-                    'content' => 'Laravel collections offer a highly fluent wrapper for chaining complex array operations cleanly.'
-                ],
-                [
-                    'id' => 6,
-                    'title' => 'Securing API Endpoints with Sanctum',
-                    'content' => 'A lightweight token authentication system built tailored specifically for SPAs and simple mobile interfaces.'
-                ],
-                [
-                    'id' => 7,
-                    'title' => 'Writing Clean Custom Shell Scripts',
-                    'content' => 'Automate tedious server workflows using native Bash scripts combined with tools like awk and sed.'
-                ],
-                [
-                    'id' => 8,
-                    'title' => 'Designing Robust Database Schemas',
-                    'content' => 'Tips on database normalization and managing high-performance relational tables without duplicate anomalies.'
-                ],
-                [
-                    'id' => 9,
-                    'title' => 'Handling Stripe Payment Webhooks Safely',
-                    'content' => 'Ensure complete consistency between external payment processing networks and your internal order records.'
-                ],
-                [
-                    'id' => 10,
-                    'title' => 'Optimizing Web Performance inside Blade Templates',
-                    'content' => 'Minimize layout shifts and clean up standard asset pipelines to achieve seamless browser processing.'
-                ]
-            ];
-            session(['posts' => $posts]);
-        }
-    }
     public function index()
     {
-        $this->setupPosts();
-        return view("posts.index", ["posts" => session('posts')]);
+        $posts = Post::with('user')->get();
+        return view("posts.index", ["posts" => $posts]);
     }
 
     /**
@@ -78,8 +22,8 @@ class PostsController extends Controller
      */
     public function create()
     {
-
-        return view("posts.create");
+        $users = User::all();
+        return view("posts.create", compact('users'));
     }
 
     /**
@@ -87,17 +31,11 @@ class PostsController extends Controller
      */
     public function store(Request $request)
     {
-        $posts = session('posts', []);
-
-        $nextId = count($posts) > 0 ? max(array_column($posts, 'id')) + 1 : 1;
-
-        $posts[] = [
-            'id' => $nextId,
+        Post::create([
+            'user_id' => $request->input('user_id'),
             'title' => $request->input('title'),
             'content' => $request->input('content')
-        ];
-
-        session(['posts' => $posts]);
+        ]);
 
         return redirect()->route('posts.index');
     }
@@ -107,15 +45,8 @@ class PostsController extends Controller
      */
     public function show(string $id)
     {
-        $foundPost = "";
-        foreach (session("posts") as $post) {
-            if ($post["id"] == $id) {
-                $foundPost = $post;
-                break;
-            }
-        }
-
-        return view("posts.show", ["post" => $foundPost]);
+        $post = Post::with('user')->findOrFail($id);
+        return view("posts.show", ["post" => $post]);
     }
 
     /**
@@ -123,15 +54,8 @@ class PostsController extends Controller
      */
     public function edit(string $id)
     {
-        $foundPost = "";
-        foreach (session("posts") as $post) {
-            if ($post["id"] == $id) {
-                $foundPost = $post;
-                break;
-            }
-        }
-
-        return view("posts.edit", ["post" => $foundPost]);
+        $post = Post::findOrFail($id);
+        return view("posts.edit", ["post" => $post]);
     }
 
     /**
@@ -139,17 +63,12 @@ class PostsController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $posts = session('posts', []);
+        $post = Post::findOrFail($id);
 
-        foreach ($posts as &$post) {
-            if ($post['id'] == $id) {
-                $post['title'] = $request->input('title');
-                $post['content'] = $request->input('content');
-                break;
-            }
-        }
-
-        session(['posts' => $posts]);
+        $post->update([
+            'title' => $request->input('title'),
+            'content' => $request->input('content')
+        ]);
 
         return redirect()->route('posts.index');
     }
@@ -159,16 +78,8 @@ class PostsController extends Controller
      */
     public function destroy(string $id)
     {
-        $posts = session('posts', []);
-
-        foreach ($posts as $key => $post) {
-            if ($post['id'] == $id) {
-                unset($posts[$key]);
-                break;
-            }
-        }
-
-        session(['posts' => array_values($posts)]);
+        $post = Post::findOrFail($id);
+        $post->delete();
 
         return redirect()->route('posts.index');
     }

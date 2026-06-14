@@ -1,7 +1,8 @@
 <head>
-    <script src="{{ asset('scripts/tailwind.js') }}"> </script>
+    <script src="{{ asset('scripts/tailwind.js') }}"></script>
 </head>
-<div>
+
+<body class="bg-gray-50 p-5">
     <main class="max-w-3xl mx-auto mt-12 px-4 sm:px-6 lg:px-8">
         <div class="mb-6">
             <a href="{{ route('posts.index') }}"
@@ -16,7 +17,6 @@
 
         <article class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div class="h-2 bg-indigo-600"></div>
-
             <div class="p-6 sm:p-10">
                 <div class="flex flex-wrap items-center gap-3 text-xs text-gray-500 mb-4">
                     <span class="flex items-center gap-1">
@@ -29,19 +29,29 @@
                     </span>
                 </div>
 
-                <h1 class="text-3xl font-extrabold text-gray-900 sm:text-4xl tracking-tight mb-6">
-                    {{ $post['title'] }}
-                </h1>
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                    <h1 class="text-3xl font-extrabold text-gray-900 sm:text-4xl tracking-tight">
+                        {{ $post->title }}
+                    </h1>
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 self-start md:self-auto shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor" class="w-3.5 h-3.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        </svg>
+                        By {{ $post->user->name ?? 'Unknown User' }}
+                    </span>
+                </div>
 
                 <div class="prose max-w-none text-gray-700 leading-relaxed space-y-4">
                     <p class="whitespace-pre-line text-lg text-gray-600">
-                        {{ $post['content'] }}
+                        {{ $post->content }}
                     </p>
                 </div>
 
                 <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-end gap-2">
-
-                    <a href="{{ route('posts.edit', $post['id']) }}"
+                    <a href="{{ route('posts.edit', $post->id) }}"
                         class="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="w-4 h-4">
@@ -51,12 +61,12 @@
                         Edit
                     </a>
 
-                    <form action="{{ route('posts.destroy', $post['id']) }}" method="POST"
+                    <form action="{{ route('posts.destroy', $post->id) }}" method="POST"
                         onsubmit="return confirm('Are you sure you want to delete this post?');">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-md bg-red-550 bg-opacity-10 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-opacity-20 focus:outline-none focus:ring-2 focus:ring-red-500/20">
+                            class="inline-flex items-center gap-1.5 rounded-md bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500/20">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -69,4 +79,4 @@
             </div>
         </article>
     </main>
-</div>
+</body>

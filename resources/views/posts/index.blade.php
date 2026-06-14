@@ -20,17 +20,23 @@
                     <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                         Article Title
                     </th>
+                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">
+                        Author
+                    </th>
                 </tr>
             </thead>
 
             <tbody class="divide-y divide-gray-200">
                 @foreach ($posts as $post)
                     <tr
-                        onclick="window.location='{{ route('posts.show', $post['id']) }}'"
+                        onclick="window.location='{{ route('posts.show', $post->id) }}'"
                         class="group cursor-pointer bg-white transition-all duration-150 ease-in-out hover:bg-indigo-600"
                     >
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 group-hover:text-white transition-colors duration-150">
-                            {{ $post['title'] }}
+                            {{ $post->title }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-500 group-hover:text-indigo-100 transition-colors duration-150 font-medium">
+                            {{ $post->user->name ?? 'Unknown User' }}
                         </td>
                     </tr>
                 @endforeach
