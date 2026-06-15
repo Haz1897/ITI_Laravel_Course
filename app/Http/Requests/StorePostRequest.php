@@ -23,9 +23,9 @@ class StorePostRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'required|exists:users,id',
             'title' => 'required|min:3|unique:posts,title',
             'content' => 'required|min:10',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|'
         ];
     }
 }

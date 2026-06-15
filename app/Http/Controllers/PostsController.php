@@ -6,8 +6,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
-use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Storage;
 class PostsController extends Controller
 {
     /**
@@ -15,7 +14,7 @@ class PostsController extends Controller
      */
     public function index()
     {
-        $posts = Post::withTrashed()->with('user')->paginate(15);
+        $posts = Post::withTrashed()->with(['user', 'image'])->paginate(15);
         return view("posts.index", ["posts" => $posts]);
     }
 
@@ -33,11 +32,16 @@ class PostsController extends Controller
      */
     public function store(StorePostRequest $request)
     {
-        Post::create([
-            'user_id' => $request->input('user_id'),
+        $post = Post::create([
+            'user_id' => auth()->id(),
             'title' => $request->input('title'),
             'content' => $request->input('content')
         ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('posts', 'public');
+            $post->image()->create(['path' => $path]);
+        }
 
         return redirect()->route('posts.index');
     }
@@ -47,7 +51,7 @@ class PostsController extends Controller
      */
     public function show(string $id)
     {
-        $post = Post::withTrashed()->with('user')->findOrFail($id);
+        $post = Post::withTrashed()->with(['user', 'image'])->findOrFail($id);
         return view("posts.show", ["post" => $post]);
     }
 
@@ -56,9 +60,8 @@ class PostsController extends Controller
      */
     public function edit(string $id)
     {
-        $post = Post::findOrFail($id);
-        $users = User::all();
-        return view("posts.edit", ["post" => $post, "users" => $users]);
+        $post = Post::with('image')->findOrFail($id);
+        return view("posts.edit", ["post" => $post]);
     }
 
     /**
@@ -69,10 +72,19 @@ class PostsController extends Controller
         $post = Post::findOrFail($id);
 
         $post->update([
-            'user_id' => $request->input('user_id'),
             'title' => $request->input('title'),
             'content' => $request->input('content')
         ]);
+
+        if ($request->hasFile('image')) {
+            if ($post->image) {
+                Storage::disk('public')->delete($post->image->path);
+                $post->image->delete();
+            }
+
+            $path = $request->file('image')->store('posts', 'public');
+            $post->image()->create(['path' => $path]);
+        }
 
         return redirect()->route('posts.index');
     }
@@ -84,7 +96,6 @@ class PostsController extends Controller
     {
         $post = Post::findOrFail($id);
         $post->delete();
-
         return redirect()->route('posts.index');
     }
 

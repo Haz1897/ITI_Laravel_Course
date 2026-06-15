@@ -27,9 +27,6 @@ class UpdatePostRequest extends FormRequest
         $postId = $this->route('post');
 
         return [
-            'user_id' => 'required|exists:users,id',
-
-            // 2. Tell the unique rule to ignore this post ID row during the check
             'title' => [
                 'required',
                 'string',
@@ -37,6 +34,7 @@ class UpdatePostRequest extends FormRequest
                 Rule::unique('posts', 'title')->ignore($postId),
             ],
             'content' => 'required|min:10',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
     }
 }
